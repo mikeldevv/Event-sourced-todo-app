@@ -41,11 +41,15 @@ public class ReadModelProjection : BackgroundService
         switch (@event)
         {
             case TodoCreatedEvent todoCreatedEvent:
-                dbContext.TodoItems.Add(new TodoItem
+                // A replay must not insert a second row or reset an existing status.
+                if (await dbContext.TodoItems.FindAsync(todoCreatedEvent.Id) is null)
                 {
-                    Id = todoCreatedEvent.Id,
-                    Title = todoCreatedEvent.Title
-                });
+                    dbContext.TodoItems.Add(new TodoItem
+                    {
+                        Id = todoCreatedEvent.Id,
+                        Title = todoCreatedEvent.Title
+                    });
+                }
                 break;
             case TodoStatusUpdatedEvent todoStatusUpdatedEvent:
                 var todoItem = await dbContext.TodoItems.FindAsync(todoStatusUpdatedEvent.Id);

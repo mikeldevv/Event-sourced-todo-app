@@ -51,3 +51,7 @@ Event Sourcing preserves the sequence of state transitions, at the cost of proje
 - Upgrade dependencies and add reproducible integration infrastructure.
 
 This repository demonstrates the core pattern; it does not yet provide production-grade guarantees or measured performance results.
+
+## Projection hardening progress
+
+The create-event projection now checks for an existing item before inserting, avoiding duplicate inserts during sequential replay. This is not a durable checkpoint or a concurrency-safe exactly-once guarantee. See [projection recovery design](docs/projection-recovery.md). Build and replay tests remain pending.
